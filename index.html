@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebGPU LLM Experiment</title>
+  </head>
+  <body>
+    <main id="app">
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Browser WebGPU</p>
+            <h1>GPT 文本生成实验</h1>
+          </div>
+          <div class="status" id="gpuStatus">检查 WebGPU...</div>
+        </header>
+
+        <section class="controls" aria-label="实验控制">
+          <label>
+            模型
+            <select id="model">
+              <option value="Xenova/distilgpt2" selected>distilgpt2 (~82MB，推荐先跑通)</option>
+              <option value="Xenova/gpt2">gpt2 small (~500MB，接近实验目标)</option>
+            </select>
+          </label>
+
+          <label>
+            输入文本
+            <textarea id="prompt" rows="5">In the future, WebGPU will make browser AI</textarea>
+          </label>
+
+          <div class="grid">
+            <label>
+              生成 tokens
+              <input id="tokens" type="number" min="1" max="128" value="32" />
+            </label>
+            <label>
+              temperature
+              <input id="temperature" type="number" min="0" max="2" step="0.1" value="0.7" />
+            </label>
+          </div>
+
+          <button id="run" type="button">加载模型并生成</button>
+        </section>
+
+        <section class="output" aria-label="实验输出">
+          <div class="metrics">
+            <div>
+              <span>加载耗时</span>
+              <strong id="loadTime">-</strong>
+            </div>
+            <div>
+              <span>生成耗时</span>
+              <strong id="genTime">-</strong>
+            </div>
+            <div>
+              <span>Token/s</span>
+              <strong id="tokensPerSecond">-</strong>
+            </div>
+          </div>
+
+          <pre id="log"></pre>
+          <article id="result"></article>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
