@@ -116,6 +116,12 @@ textarea {
   gap: 16px;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 button {
   width: fit-content;
   min-width: 168px;
@@ -128,6 +134,12 @@ button {
   cursor: pointer;
 }
 
+button.secondary {
+  border: 1px solid #b8c4d2;
+  color: #244061;
+  background: #eef4fb;
+}
+
 button:disabled {
   cursor: wait;
   opacity: 0.65;
@@ -135,7 +147,7 @@ button:disabled {
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
 }
 
@@ -202,6 +214,7 @@ article {
     align-items: start;
   }
 
+  .actions,
   button {
     width: 100%;
   }
