@@ -1,4 +1,5 @@
 import { env, pipeline, TextStreamer } from "@huggingface/transformers";
+import { runMatmulBenchmark } from "./matmul-linear-optimization/benchmark.js";
 import "./styles.css";
 
 env.allowLocalModels = false;
@@ -13,6 +14,8 @@ const ui = {
   run: document.querySelector("#run"),
   runBaseline: document.querySelector("#runBaseline"),
   downloadBaseline: document.querySelector("#downloadBaseline"),
+  runMatmul: document.querySelector("#runMatmul"),
+  downloadMatmul: document.querySelector("#downloadMatmul"),
   loadTime: document.querySelector("#loadTime"),
   genTime: document.querySelector("#genTime"),
   tokensPerSecond: document.querySelector("#tokensPerSecond"),
@@ -29,6 +32,8 @@ let loadedModel = null;
 let gpuAdapterInfo = null;
 let latestBaseline = null;
 let baselineDownloadUrl = null;
+let latestMatmulReport = null;
+let matmulDownloadUrl = null;
 
 function writeLog(message) {
   const time = new Date().toLocaleTimeString();
@@ -39,9 +44,12 @@ function writeLog(message) {
 function setBusy(isBusy, label = "运行中...") {
   ui.run.disabled = isBusy;
   ui.runBaseline.disabled = isBusy;
+  ui.runMatmul.disabled = isBusy;
   ui.downloadBaseline.disabled = isBusy || !latestBaseline;
+  ui.downloadMatmul.disabled = isBusy || !latestMatmulReport;
   ui.run.textContent = isBusy ? label : "加载模型并生成";
   ui.runBaseline.textContent = isBusy ? label : "跑基线 5 次";
+  ui.runMatmul.textContent = isBusy ? label : "跑 MatMul Benchmark";
 }
 
 function formatSeconds(ms) {
@@ -114,6 +122,30 @@ function downloadLatestBaseline() {
   const anchor = document.createElement("a");
   anchor.href = baselineDownloadUrl;
   anchor.download = `${latestBaseline.name}.json`;
+  anchor.click();
+}
+
+function setLatestMatmulReport(report) {
+  latestMatmulReport = report;
+  ui.downloadMatmul.disabled = !report;
+
+  if (matmulDownloadUrl) {
+    URL.revokeObjectURL(matmulDownloadUrl);
+    matmulDownloadUrl = null;
+  }
+}
+
+function downloadLatestMatmulReport() {
+  if (!latestMatmulReport) return;
+
+  const blob = new Blob([JSON.stringify(latestMatmulReport, null, 2)], {
+    type: "application/json",
+  });
+  matmulDownloadUrl = URL.createObjectURL(blob);
+
+  const anchor = document.createElement("a");
+  anchor.href = matmulDownloadUrl;
+  anchor.download = `${latestMatmulReport.name}.json`;
   anchor.click();
 }
 
@@ -385,7 +417,30 @@ async function runBaselineSuite() {
   }
 }
 
+async function runMatmulExperiment() {
+  setBusy(true, "跑 MatMul 中...");
+  ui.log.textContent = "";
+  ui.result.textContent = "";
+  resetMetrics();
+  setLatestMatmulReport(null);
+
+  try {
+    const report = await runMatmulBenchmark({ onLog: writeLog });
+    setLatestMatmulReport(report);
+    ui.result.textContent = JSON.stringify(report.summary, null, 2);
+    writeLog(`MATMUL_BENCHMARK ${JSON.stringify(report, null, 2)}`);
+    writeLog("MatMul benchmark 完成。请点击“下载 MatMul JSON”，并把文件放到 src/matmul-linear-optimization/results/。 ");
+  } catch (error) {
+    writeLog(`错误: ${error.message}`);
+    ui.result.textContent = error.stack || error.message;
+  } finally {
+    setBusy(false);
+  }
+}
+
 checkWebGPU();
 ui.run.addEventListener("click", runExperiment);
 ui.runBaseline.addEventListener("click", runBaselineSuite);
 ui.downloadBaseline.addEventListener("click", downloadLatestBaseline);
+ui.runMatmul.addEventListener("click", runMatmulExperiment);
+ui.downloadMatmul.addEventListener("click", downloadLatestMatmulReport);

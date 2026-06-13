@@ -1,0 +1,520 @@
+{
+  "name": "matmul-baseline-2026-06-03T09-08-42-863Z-naive-f32",
+  "kind": "matmul-linear-optimization",
+  "kernel": "naive-f32",
+  "timestamp": "2026-06-03T09:08:42.863Z",
+  "options": {
+    "warmupIterations": 2,
+    "iterations": 5
+  },
+  "gpuAdapter": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "device": "",
+    "description": ""
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 Edg/148.0.0.0",
+  "summary": {
+    "shapeCount": 16,
+    "correctnessPassed": true,
+    "failedShapes": []
+  },
+  "results": [
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        2.7,
+        3.1,
+        2.9,
+        3,
+        3.4
+      ],
+      "medianMs": 3,
+      "minMs": 2.7,
+      "maxMs": 3.4,
+      "gflops": 1.18,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        2.6,
+        2.9,
+        3,
+        3.1,
+        3.4
+      ],
+      "medianMs": 3,
+      "minMs": 2.6,
+      "maxMs": 3.4,
+      "gflops": 0.393,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        2.9,
+        3.1,
+        2.9,
+        3.1,
+        3
+      ],
+      "medianMs": 3,
+      "minMs": 2.9,
+      "maxMs": 3.1,
+      "gflops": 1.573,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        3,
+        3,
+        3.1,
+        3,
+        2.9
+      ],
+      "medianMs": 3,
+      "minMs": 2.9,
+      "maxMs": 3.1,
+      "gflops": 1.573,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill16-qkv",
+        "m": 16,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        3.5,
+        3.1,
+        2.9,
+        3.1,
+        2.9
+      ],
+      "medianMs": 3.1,
+      "minMs": 2.9,
+      "maxMs": 3.5,
+      "gflops": 18.266,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill16-out-proj",
+        "m": 16,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        3,
+        3.1,
+        2.9,
+        3,
+        2.9
+      ],
+      "medianMs": 3,
+      "minMs": 2.9,
+      "maxMs": 3.1,
+      "gflops": 6.291,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill16-mlp-up",
+        "m": 16,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        2.9,
+        2.5,
+        3.5,
+        3,
+        3
+      ],
+      "medianMs": 3,
+      "minMs": 2.5,
+      "maxMs": 3.5,
+      "gflops": 25.166,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill16-mlp-down",
+        "m": 16,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        3.4,
+        3,
+        3.1,
+        3,
+        3
+      ],
+      "medianMs": 3,
+      "minMs": 3,
+      "maxMs": 3.4,
+      "gflops": 25.166,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill32-qkv",
+        "m": 32,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        2.5,
+        2.9,
+        3.1,
+        2.9,
+        3
+      ],
+      "medianMs": 2.9,
+      "minMs": 2.5,
+      "maxMs": 3.1,
+      "gflops": 39.05,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill32-out-proj",
+        "m": 32,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        3,
+        3.5,
+        3.6,
+        3.4,
+        3
+      ],
+      "medianMs": 3.4,
+      "minMs": 3,
+      "maxMs": 3.6,
+      "gflops": 11.103,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill32-mlp-up",
+        "m": 32,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        3.1,
+        3.4,
+        3,
+        3,
+        3
+      ],
+      "medianMs": 3,
+      "minMs": 3,
+      "maxMs": 3.4,
+      "gflops": 50.332,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill32-mlp-down",
+        "m": 32,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        2.8,
+        2.5,
+        2.9,
+        3,
+        3
+      ],
+      "medianMs": 2.9,
+      "minMs": 2.5,
+      "maxMs": 3,
+      "gflops": 52.067,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill64-qkv",
+        "m": 64,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        3.5,
+        3,
+        3,
+        3,
+        2.5
+      ],
+      "medianMs": 3,
+      "minMs": 2.5,
+      "maxMs": 3.5,
+      "gflops": 75.497,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill64-out-proj",
+        "m": 64,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        2.9,
+        3.1,
+        3,
+        2.5,
+        3
+      ],
+      "medianMs": 3,
+      "minMs": 2.5,
+      "maxMs": 3.1,
+      "gflops": 25.166,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill64-mlp-up",
+        "m": 64,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        2.2,
+        2.9,
+        3.6,
+        3,
+        3
+      ],
+      "medianMs": 3,
+      "minMs": 2.2,
+      "maxMs": 3.6,
+      "gflops": 100.663,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill64-mlp-down",
+        "m": 64,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "timesMs": [
+        3.1,
+        3,
+        3,
+        2.8,
+        3.1
+      ],
+      "medianMs": 3,
+      "minMs": 2.8,
+      "maxMs": 3.1,
+      "gflops": 100.663,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    }
+  ]
+}

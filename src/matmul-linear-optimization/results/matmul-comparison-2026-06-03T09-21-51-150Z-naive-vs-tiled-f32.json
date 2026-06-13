@@ -1,0 +1,1450 @@
+{
+  "name": "matmul-comparison-2026-06-03T09-21-51-150Z-naive-vs-tiled-f32",
+  "kind": "matmul-linear-optimization",
+  "kernels": [
+    {
+      "name": "naive-f32",
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null
+    },
+    {
+      "name": "tiled-f32-16x16",
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ]
+    }
+  ],
+  "timestamp": "2026-06-03T09:21:51.150Z",
+  "options": {
+    "warmupIterations": 2,
+    "iterations": 5,
+    "repeatDispatches": 100
+  },
+  "gpuAdapter": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "device": "",
+    "description": ""
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 Edg/148.0.0.0",
+  "summary": {
+    "shapeCount": 16,
+    "resultCount": 32,
+    "correctnessPassed": true,
+    "failedResults": [],
+    "kernelSummaries": {
+      "naive-f32": {
+        "shapeCount": 16,
+        "medianAvgDispatchMs": 0.116,
+        "medianGflops": 465.519
+      },
+      "tiled-f32-16x16": {
+        "shapeCount": 16,
+        "medianAvgDispatchMs": 0.05,
+        "medianGflops": 1650.662
+      }
+    }
+  },
+  "results": [
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        11,
+        11.8,
+        12,
+        11.1,
+        12.5
+      ],
+      "avgDispatchTimesMs": [
+        0.11,
+        0.118,
+        0.12,
+        0.111,
+        0.125
+      ],
+      "totalMedianMs": 11.8,
+      "totalMinMs": 11,
+      "totalMaxMs": 12.5,
+      "avgDispatchMedianMs": 0.118,
+      "avgDispatchMinMs": 0.11,
+      "avgDispatchMaxMs": 0.125,
+      "gflops": 29.991,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        10.5,
+        10.3,
+        10.3,
+        9.7,
+        10.6
+      ],
+      "avgDispatchTimesMs": [
+        0.105,
+        0.103,
+        0.103,
+        0.097,
+        0.106
+      ],
+      "totalMedianMs": 10.3,
+      "totalMinMs": 9.7,
+      "totalMaxMs": 10.6,
+      "avgDispatchMedianMs": 0.103,
+      "avgDispatchMinMs": 0.097,
+      "avgDispatchMaxMs": 0.106,
+      "gflops": 11.453,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        10.1,
+        11,
+        10,
+        10.1,
+        10
+      ],
+      "avgDispatchTimesMs": [
+        0.101,
+        0.11,
+        0.1,
+        0.101,
+        0.1
+      ],
+      "totalMedianMs": 10.1,
+      "totalMinMs": 10,
+      "totalMaxMs": 11,
+      "avgDispatchMedianMs": 0.101,
+      "avgDispatchMinMs": 0.1,
+      "avgDispatchMaxMs": 0.11,
+      "gflops": 46.719,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        39,
+        39,
+        38.2,
+        38.1,
+        37.5
+      ],
+      "avgDispatchTimesMs": [
+        0.39,
+        0.39,
+        0.382,
+        0.381,
+        0.375
+      ],
+      "totalMedianMs": 38.2,
+      "totalMinMs": 37.5,
+      "totalMaxMs": 39,
+      "avgDispatchMedianMs": 0.382,
+      "avgDispatchMinMs": 0.375,
+      "avgDispatchMaxMs": 0.39,
+      "gflops": 12.352,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill16-qkv",
+        "m": 16,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        10.3,
+        10.2,
+        11.6,
+        10.8,
+        10.3
+      ],
+      "avgDispatchTimesMs": [
+        0.103,
+        0.102,
+        0.116,
+        0.108,
+        0.103
+      ],
+      "totalMedianMs": 10.3,
+      "totalMinMs": 10.2,
+      "totalMaxMs": 11.6,
+      "avgDispatchMedianMs": 0.103,
+      "avgDispatchMinMs": 0.102,
+      "avgDispatchMaxMs": 0.116,
+      "gflops": 549.739,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill16-out-proj",
+        "m": 16,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        10.5,
+        10.6,
+        10.6,
+        10,
+        11.6
+      ],
+      "avgDispatchTimesMs": [
+        0.105,
+        0.106,
+        0.106,
+        0.1,
+        0.116
+      ],
+      "totalMedianMs": 10.6,
+      "totalMinMs": 10,
+      "totalMaxMs": 11.6,
+      "avgDispatchMedianMs": 0.106,
+      "avgDispatchMinMs": 0.1,
+      "avgDispatchMaxMs": 0.116,
+      "gflops": 178.06,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill16-mlp-up",
+        "m": 16,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        12,
+        12,
+        11.5,
+        10.1,
+        11.1
+      ],
+      "avgDispatchTimesMs": [
+        0.12,
+        0.12,
+        0.115,
+        0.101,
+        0.111
+      ],
+      "totalMedianMs": 11.5,
+      "totalMinMs": 10.1,
+      "totalMaxMs": 12,
+      "avgDispatchMedianMs": 0.115,
+      "avgDispatchMinMs": 0.101,
+      "avgDispatchMaxMs": 0.12,
+      "gflops": 656.5,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill16-mlp-down",
+        "m": 16,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        38.6,
+        38.8,
+        39.9,
+        39.2,
+        39.1
+      ],
+      "avgDispatchTimesMs": [
+        0.386,
+        0.388,
+        0.399,
+        0.392,
+        0.391
+      ],
+      "totalMedianMs": 39.1,
+      "totalMinMs": 38.6,
+      "totalMaxMs": 39.9,
+      "avgDispatchMedianMs": 0.391,
+      "avgDispatchMinMs": 0.386,
+      "avgDispatchMaxMs": 0.399,
+      "gflops": 193.088,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill32-qkv",
+        "m": 32,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        11.5,
+        10.5,
+        11.1,
+        11,
+        10.8
+      ],
+      "avgDispatchTimesMs": [
+        0.115,
+        0.105,
+        0.111,
+        0.11,
+        0.108
+      ],
+      "totalMedianMs": 11,
+      "totalMinMs": 10.5,
+      "totalMaxMs": 11.5,
+      "avgDispatchMedianMs": 0.11,
+      "avgDispatchMinMs": 0.105,
+      "avgDispatchMaxMs": 0.115,
+      "gflops": 1029.511,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill32-out-proj",
+        "m": 32,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        11.5,
+        10.5,
+        10,
+        10,
+        9.9
+      ],
+      "avgDispatchTimesMs": [
+        0.115,
+        0.105,
+        0.1,
+        0.1,
+        0.099
+      ],
+      "totalMedianMs": 10,
+      "totalMinMs": 9.9,
+      "totalMaxMs": 11.5,
+      "avgDispatchMedianMs": 0.1,
+      "avgDispatchMinMs": 0.099,
+      "avgDispatchMaxMs": 0.115,
+      "gflops": 377.487,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill32-mlp-up",
+        "m": 32,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        19,
+        19.9,
+        18.7,
+        18,
+        18.6
+      ],
+      "avgDispatchTimesMs": [
+        0.19,
+        0.199,
+        0.187,
+        0.18,
+        0.186
+      ],
+      "totalMedianMs": 18.7,
+      "totalMinMs": 18,
+      "totalMaxMs": 19.9,
+      "avgDispatchMedianMs": 0.187,
+      "avgDispatchMinMs": 0.18,
+      "avgDispatchMaxMs": 0.199,
+      "gflops": 807.46,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill32-mlp-down",
+        "m": 32,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        39.7,
+        39.6,
+        40.1,
+        38.3,
+        39.5
+      ],
+      "avgDispatchTimesMs": [
+        0.397,
+        0.396,
+        0.401,
+        0.383,
+        0.395
+      ],
+      "totalMedianMs": 39.6,
+      "totalMinMs": 38.3,
+      "totalMaxMs": 40.1,
+      "avgDispatchMedianMs": 0.396,
+      "avgDispatchMinMs": 0.383,
+      "avgDispatchMaxMs": 0.401,
+      "gflops": 381.3,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill64-qkv",
+        "m": 64,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        20.1,
+        20,
+        19.3,
+        21.4,
+        20
+      ],
+      "avgDispatchTimesMs": [
+        0.201,
+        0.2,
+        0.193,
+        0.214,
+        0.2
+      ],
+      "totalMedianMs": 20,
+      "totalMinMs": 19.3,
+      "totalMaxMs": 21.4,
+      "avgDispatchMedianMs": 0.2,
+      "avgDispatchMinMs": 0.193,
+      "avgDispatchMaxMs": 0.214,
+      "gflops": 1132.462,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill64-out-proj",
+        "m": 64,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        11.1,
+        11,
+        10,
+        10,
+        11.1
+      ],
+      "avgDispatchTimesMs": [
+        0.111,
+        0.11,
+        0.1,
+        0.1,
+        0.111
+      ],
+      "totalMedianMs": 11,
+      "totalMinMs": 10,
+      "totalMaxMs": 11.1,
+      "avgDispatchMedianMs": 0.11,
+      "avgDispatchMinMs": 0.1,
+      "avgDispatchMaxMs": 0.111,
+      "gflops": 686.341,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill64-mlp-up",
+        "m": 64,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        28.5,
+        28.6,
+        27.6,
+        28.5,
+        29.1
+      ],
+      "avgDispatchTimesMs": [
+        0.285,
+        0.286,
+        0.276,
+        0.285,
+        0.291
+      ],
+      "totalMedianMs": 28.5,
+      "totalMinMs": 27.6,
+      "totalMaxMs": 29.1,
+      "avgDispatchMedianMs": 0.285,
+      "avgDispatchMinMs": 0.276,
+      "avgDispatchMaxMs": 0.291,
+      "gflops": 1059.614,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "naive-f32",
+      "shape": {
+        "name": "prefill64-mlp-down",
+        "m": 64,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": null,
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        40.6,
+        40.2,
+        40.6,
+        40.1,
+        40.3
+      ],
+      "avgDispatchTimesMs": [
+        0.406,
+        0.402,
+        0.406,
+        0.401,
+        0.403
+      ],
+      "totalMedianMs": 40.3,
+      "totalMinMs": 40.1,
+      "totalMaxMs": 40.6,
+      "avgDispatchMedianMs": 0.403,
+      "avgDispatchMinMs": 0.401,
+      "avgDispatchMaxMs": 0.406,
+      "gflops": 749.355,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        3,
+        3,
+        3,
+        3,
+        3.1
+      ],
+      "avgDispatchTimesMs": [
+        0.03,
+        0.03,
+        0.03,
+        0.03,
+        0.031
+      ],
+      "totalMedianMs": 3,
+      "totalMinMs": 3,
+      "totalMaxMs": 3.1,
+      "avgDispatchMedianMs": 0.03,
+      "avgDispatchMinMs": 0.03,
+      "avgDispatchMaxMs": 0.031,
+      "gflops": 117.965,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        3,
+        3,
+        3,
+        3,
+        3.6
+      ],
+      "avgDispatchTimesMs": [
+        0.03,
+        0.03,
+        0.03,
+        0.03,
+        0.036
+      ],
+      "totalMedianMs": 3,
+      "totalMinMs": 3,
+      "totalMaxMs": 3.6,
+      "avgDispatchMedianMs": 0.03,
+      "avgDispatchMinMs": 0.03,
+      "avgDispatchMaxMs": 0.036,
+      "gflops": 39.322,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        4,
+        5.1,
+        5,
+        5,
+        5
+      ],
+      "avgDispatchTimesMs": [
+        0.04,
+        0.051,
+        0.05,
+        0.05,
+        0.05
+      ],
+      "totalMedianMs": 5,
+      "totalMinMs": 4,
+      "totalMaxMs": 5.1,
+      "avgDispatchMedianMs": 0.05,
+      "avgDispatchMinMs": 0.04,
+      "avgDispatchMaxMs": 0.051,
+      "gflops": 94.372,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        6.4,
+        6.1,
+        6.5,
+        6.3,
+        6.7
+      ],
+      "avgDispatchTimesMs": [
+        0.064,
+        0.061,
+        0.065,
+        0.063,
+        0.067
+      ],
+      "totalMedianMs": 6.4,
+      "totalMinMs": 6.1,
+      "totalMaxMs": 6.7,
+      "avgDispatchMedianMs": 0.064,
+      "avgDispatchMinMs": 0.061,
+      "avgDispatchMaxMs": 0.067,
+      "gflops": 73.728,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill16-qkv",
+        "m": 16,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        3.5,
+        2.9,
+        5.1,
+        3,
+        3.1
+      ],
+      "avgDispatchTimesMs": [
+        0.035,
+        0.029,
+        0.051,
+        0.03,
+        0.031
+      ],
+      "totalMedianMs": 3.1,
+      "totalMinMs": 2.9,
+      "totalMaxMs": 5.1,
+      "avgDispatchMedianMs": 0.031,
+      "avgDispatchMinMs": 0.029,
+      "avgDispatchMaxMs": 0.051,
+      "gflops": 1826.552,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill16-out-proj",
+        "m": 16,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "avgDispatchTimesMs": [
+        0.03,
+        0.03,
+        0.03,
+        0.03,
+        0.03
+      ],
+      "totalMedianMs": 3,
+      "totalMinMs": 3,
+      "totalMaxMs": 3,
+      "avgDispatchMedianMs": 0.03,
+      "avgDispatchMinMs": 0.03,
+      "avgDispatchMaxMs": 0.03,
+      "gflops": 629.146,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill16-mlp-up",
+        "m": 16,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        4.5,
+        4.6,
+        5.5,
+        4.5,
+        4.5
+      ],
+      "avgDispatchTimesMs": [
+        0.045,
+        0.046,
+        0.055,
+        0.045,
+        0.045
+      ],
+      "totalMedianMs": 4.5,
+      "totalMinMs": 4.5,
+      "totalMaxMs": 5.5,
+      "avgDispatchMedianMs": 0.045,
+      "avgDispatchMinMs": 0.045,
+      "avgDispatchMaxMs": 0.055,
+      "gflops": 1677.722,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill16-mlp-down",
+        "m": 16,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        7,
+        7,
+        7,
+        7,
+        8.1
+      ],
+      "avgDispatchTimesMs": [
+        0.07,
+        0.07,
+        0.07,
+        0.07,
+        0.081
+      ],
+      "totalMedianMs": 7,
+      "totalMinMs": 7,
+      "totalMaxMs": 8.1,
+      "avgDispatchMedianMs": 0.07,
+      "avgDispatchMinMs": 0.07,
+      "avgDispatchMaxMs": 0.081,
+      "gflops": 1078.535,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill32-qkv",
+        "m": 32,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        5,
+        5,
+        5.5,
+        5,
+        5.1
+      ],
+      "avgDispatchTimesMs": [
+        0.05,
+        0.05,
+        0.055,
+        0.05,
+        0.051
+      ],
+      "totalMedianMs": 5,
+      "totalMinMs": 5,
+      "totalMaxMs": 5.5,
+      "avgDispatchMedianMs": 0.05,
+      "avgDispatchMinMs": 0.05,
+      "avgDispatchMaxMs": 0.055,
+      "gflops": 2264.924,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill32-out-proj",
+        "m": 32,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        3,
+        3,
+        3.5,
+        3,
+        3
+      ],
+      "avgDispatchTimesMs": [
+        0.03,
+        0.03,
+        0.035,
+        0.03,
+        0.03
+      ],
+      "totalMedianMs": 3,
+      "totalMinMs": 3,
+      "totalMaxMs": 3.5,
+      "avgDispatchMedianMs": 0.03,
+      "avgDispatchMinMs": 0.03,
+      "avgDispatchMaxMs": 0.035,
+      "gflops": 1258.291,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill32-mlp-up",
+        "m": 32,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        7,
+        7,
+        7.1,
+        6.9,
+        7
+      ],
+      "avgDispatchTimesMs": [
+        0.07,
+        0.07,
+        0.071,
+        0.069,
+        0.07
+      ],
+      "totalMedianMs": 7,
+      "totalMinMs": 6.9,
+      "totalMaxMs": 7.1,
+      "avgDispatchMedianMs": 0.07,
+      "avgDispatchMinMs": 0.069,
+      "avgDispatchMaxMs": 0.071,
+      "gflops": 2157.071,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill32-mlp-down",
+        "m": 32,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        9.4,
+        8.3,
+        9.3,
+        8.5,
+        9.9
+      ],
+      "avgDispatchTimesMs": [
+        0.094,
+        0.083,
+        0.093,
+        0.085,
+        0.099
+      ],
+      "totalMedianMs": 9.3,
+      "totalMinMs": 8.3,
+      "totalMaxMs": 9.9,
+      "avgDispatchMedianMs": 0.093,
+      "avgDispatchMinMs": 0.083,
+      "avgDispatchMaxMs": 0.099,
+      "gflops": 1623.602,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill64-qkv",
+        "m": 64,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        9.1,
+        8.2,
+        8.9,
+        9,
+        9
+      ],
+      "avgDispatchTimesMs": [
+        0.091,
+        0.082,
+        0.089,
+        0.09,
+        0.09
+      ],
+      "totalMedianMs": 9,
+      "totalMinMs": 8.2,
+      "totalMaxMs": 9.1,
+      "avgDispatchMedianMs": 0.09,
+      "avgDispatchMinMs": 0.082,
+      "avgDispatchMaxMs": 0.091,
+      "gflops": 2516.582,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill64-out-proj",
+        "m": 64,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        4.2,
+        4.8,
+        5,
+        4.5,
+        4.5
+      ],
+      "avgDispatchTimesMs": [
+        0.042,
+        0.048,
+        0.05,
+        0.045,
+        0.045
+      ],
+      "totalMedianMs": 4.5,
+      "totalMinMs": 4.2,
+      "totalMaxMs": 5,
+      "avgDispatchMedianMs": 0.045,
+      "avgDispatchMinMs": 0.042,
+      "avgDispatchMaxMs": 0.05,
+      "gflops": 1677.722,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill64-mlp-up",
+        "m": 64,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        11,
+        11,
+        10.5,
+        11,
+        11.6
+      ],
+      "avgDispatchTimesMs": [
+        0.11,
+        0.11,
+        0.105,
+        0.11,
+        0.116
+      ],
+      "totalMedianMs": 11,
+      "totalMinMs": 10.5,
+      "totalMaxMs": 11.6,
+      "avgDispatchMedianMs": 0.11,
+      "avgDispatchMinMs": 0.105,
+      "avgDispatchMaxMs": 0.116,
+      "gflops": 2745.363,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "kernel": "tiled-f32-16x16",
+      "shape": {
+        "name": "prefill64-mlp-down",
+        "m": 64,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        16
+      ],
+      "tileSize": [
+        16,
+        16
+      ],
+      "warmupIterations": 2,
+      "iterations": 5,
+      "repeatDispatches": 100,
+      "totalTimesMs": [
+        14,
+        14.6,
+        14.4,
+        15.2,
+        14
+      ],
+      "avgDispatchTimesMs": [
+        0.14,
+        0.146,
+        0.144,
+        0.152,
+        0.14
+      ],
+      "totalMedianMs": 14.4,
+      "totalMinMs": 14,
+      "totalMaxMs": 15.2,
+      "avgDispatchMedianMs": 0.144,
+      "avgDispatchMinMs": 0.14,
+      "avgDispatchMaxMs": 0.152,
+      "gflops": 2097.152,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    }
+  ]
+}
