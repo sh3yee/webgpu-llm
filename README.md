@@ -29,6 +29,27 @@ npm run dev
 5. 记录页面里的 `首 token`、`Token/s`、`生成 tokens` 和日志里的 `BASELINE` JSON，并用 Chrome Task Manager 观察 GPU Process 和页面内存。
 6. 跑通后切换 `Xenova/gpt2`，重复记录。
 
+## 当前下一步
+
+当前 MatMul / Linear 实验已经完成 f32 tile search、f32 / f16 对比、GEMV search、decode final 复测和 buffer reuse 验证。最终 decode 策略已经收敛：qkv / out-proj / mlp-down 使用 `gemv-f32-colwise-64`，mlp-up 使用 `tiled-f32-8x16xk16`。buffer reuse 也确认有收益：总体 median 从 8.70ms 降到 7.95ms，buffer 创建次数从 720 降到 80。
+
+记录入口：
+
+```text
+src/matmul-linear-optimization/results/EXPERIMENT_LOG.md
+```
+
+当前真实模型 warm baseline：
+
+- `Xenova/distilgpt2`: TTFT=8.10ms，Token/s=93.78，generation=202.60ms，generatedTokens=19
+- `Xenova/gpt2`: TTFT=19.50ms，Token/s=61.67，generation=518.90ms，generatedTokens=32
+
+建议下一阶段只做一件事：
+
+1. 如果要公平比较两个模型，换一个更不容易提前结束的 prompt，再分别跑 `distilgpt2` 和 `Xenova/gpt2` 的“跑基线 5 次”，保证都生成满 32 token。
+2. 如果只关心 gpt2 small 目标模型，可以直接整理实验报告。
+3. 若报告需要补充底层管理开销，再增加 no-readback decode chain benchmark。
+
 ## 指标说明
 
 - `加载耗时`: 模型和 tokenizer 初始化耗时，首次包含下载和编译成本。

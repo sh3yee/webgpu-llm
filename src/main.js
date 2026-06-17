@@ -1,5 +1,5 @@
 import { env, pipeline, TextStreamer } from "@huggingface/transformers";
-import { runMatmulBenchmark } from "./matmul-linear-optimization/benchmark.js";
+import { runBufferReuseBenchmark, runGemvBenchmark, runMatmulBenchmark } from "./matmul-linear-optimization/benchmark.js";
 import "./styles.css";
 
 env.allowLocalModels = false;
@@ -15,6 +15,8 @@ const ui = {
   runBaseline: document.querySelector("#runBaseline"),
   downloadBaseline: document.querySelector("#downloadBaseline"),
   runMatmul: document.querySelector("#runMatmul"),
+  runGemv: document.querySelector("#runGemv"),
+  runBufferReuse: document.querySelector("#runBufferReuse"),
   downloadMatmul: document.querySelector("#downloadMatmul"),
   loadTime: document.querySelector("#loadTime"),
   genTime: document.querySelector("#genTime"),
@@ -45,11 +47,15 @@ function setBusy(isBusy, label = "运行中...") {
   ui.run.disabled = isBusy;
   ui.runBaseline.disabled = isBusy;
   ui.runMatmul.disabled = isBusy;
+  ui.runGemv.disabled = isBusy;
+  ui.runBufferReuse.disabled = isBusy;
   ui.downloadBaseline.disabled = isBusy || !latestBaseline;
   ui.downloadMatmul.disabled = isBusy || !latestMatmulReport;
   ui.run.textContent = isBusy ? label : "加载模型并生成";
   ui.runBaseline.textContent = isBusy ? label : "跑基线 5 次";
-  ui.runMatmul.textContent = isBusy ? label : "跑 MatMul Benchmark";
+  ui.runMatmul.textContent = isBusy ? label : "跑全量 MatMul";
+  ui.runGemv.textContent = isBusy ? label : "跑 Decode Final 复测";
+  ui.runBufferReuse.textContent = isBusy ? label : "跑 Buffer Reuse";
 }
 
 function formatSeconds(ms) {
@@ -429,7 +435,49 @@ async function runMatmulExperiment() {
     setLatestMatmulReport(report);
     ui.result.textContent = JSON.stringify(report.summary, null, 2);
     writeLog(`MATMUL_BENCHMARK ${JSON.stringify(report, null, 2)}`);
-    writeLog("MatMul benchmark 完成。请点击“下载 MatMul JSON”，并把文件放到 src/matmul-linear-optimization/results/。 ");
+    writeLog("MatMul benchmark 完成。请点击“下载 benchmark JSON”，并把文件放到 src/matmul-linear-optimization/results/。 ");
+  } catch (error) {
+    writeLog(`错误: ${error.message}`);
+    ui.result.textContent = error.stack || error.message;
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function runGemvExperiment() {
+  setBusy(true, "跑 Decode Final 中...");
+  ui.log.textContent = "";
+  ui.result.textContent = "";
+  resetMetrics();
+  setLatestMatmulReport(null);
+
+  try {
+    const report = await runGemvBenchmark({ onLog: writeLog });
+    setLatestMatmulReport(report);
+    ui.result.textContent = JSON.stringify(report.summary, null, 2);
+    writeLog(`DECODE_FINAL_BENCHMARK ${JSON.stringify(report, null, 2)}`);
+    writeLog("Decode final 复测完成。请点击“下载 benchmark JSON”，并把文件放到 src/matmul-linear-optimization/results/。 ");
+  } catch (error) {
+    writeLog(`错误: ${error.message}`);
+    ui.result.textContent = error.stack || error.message;
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function runBufferReuseExperiment() {
+  setBusy(true, "跑 Buffer Reuse 中...");
+  ui.log.textContent = "";
+  ui.result.textContent = "";
+  resetMetrics();
+  setLatestMatmulReport(null);
+
+  try {
+    const report = await runBufferReuseBenchmark({ onLog: writeLog });
+    setLatestMatmulReport(report);
+    ui.result.textContent = JSON.stringify(report.summary, null, 2);
+    writeLog(`BUFFER_REUSE_BENCHMARK ${JSON.stringify(report, null, 2)}`);
+    writeLog("Buffer reuse benchmark 完成。请点击“下载 benchmark JSON”，并把文件放到 src/matmul-linear-optimization/results/。 ");
   } catch (error) {
     writeLog(`错误: ${error.message}`);
     ui.result.textContent = error.stack || error.message;
@@ -443,4 +491,6 @@ ui.run.addEventListener("click", runExperiment);
 ui.runBaseline.addEventListener("click", runBaselineSuite);
 ui.downloadBaseline.addEventListener("click", downloadLatestBaseline);
 ui.runMatmul.addEventListener("click", runMatmulExperiment);
+ui.runGemv.addEventListener("click", runGemvExperiment);
+ui.runBufferReuse.addEventListener("click", runBufferReuseExperiment);
 ui.downloadMatmul.addEventListener("click", downloadLatestMatmulReport);

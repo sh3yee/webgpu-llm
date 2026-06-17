@@ -1,0 +1,1958 @@
+{
+  "name": "matmul-buffer-reuse-2026-06-17T08-41-29-328Z",
+  "kind": "buffer-reuse-optimization",
+  "kernels": [
+    {
+      "name": "tiled-f32-8x16xk16",
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "requiredFeatures": []
+    },
+    {
+      "name": "tiled-f32-8x32xk16",
+      "workgroupSize": [
+        32,
+        8
+      ],
+      "tileSize": [
+        8,
+        32
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "requiredFeatures": []
+    },
+    {
+      "name": "tiled-f16-8x16xk16",
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f16",
+      "dispatchStrategy": "tiled-output-grid",
+      "requiredFeatures": [
+        "shader-f16"
+      ]
+    },
+    {
+      "name": "gemv-f32-colwise-64",
+      "workgroupSize": [
+        64,
+        1
+      ],
+      "tileSize": null,
+      "tileK": null,
+      "dtype": "f32",
+      "dispatchStrategy": "one-workgroup-per-column",
+      "requiredFeatures": []
+    }
+  ],
+  "skippedKernels": [],
+  "supportedFeatures": [
+    "shader-f16"
+  ],
+  "timestamp": "2026-06-17T08:41:29.328Z",
+  "options": {
+    "warmupIterations": 2,
+    "iterations": 7,
+    "repeatDispatches": 100
+  },
+  "gpuAdapter": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "device": "",
+    "description": ""
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 Edg/149.0.0.0",
+  "summary": {
+    "shapeCount": 4,
+    "resultCount": 32,
+    "lifecycleModes": [
+      "fresh-buffers",
+      "reuse-buffers"
+    ],
+    "correctnessPassed": true,
+    "failedResults": [],
+    "lifecycleSummaries": {
+      "fresh-buffers": {
+        "resultCount": 16,
+        "totalMedianMs": 8.7,
+        "submitMedianMs": 6,
+        "bufferCreationCount": 720
+      },
+      "reuse-buffers": {
+        "resultCount": 16,
+        "totalMedianMs": 7.95,
+        "submitMedianMs": 5.45,
+        "bufferCreationCount": 80
+      }
+    },
+    "reuseImpactByKernelShape": {
+      "tiled-f32-8x16xk16/decode-qkv": {
+        "freshTotalMedianMs": 8.8,
+        "reuseTotalMedianMs": 7.9,
+        "speedup": 1.114,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f32-8x16xk16/decode-out-proj": {
+        "freshTotalMedianMs": 3,
+        "reuseTotalMedianMs": 3,
+        "speedup": 1,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f32-8x16xk16/decode-mlp-up": {
+        "freshTotalMedianMs": 9.1,
+        "reuseTotalMedianMs": 8,
+        "speedup": 1.137,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f32-8x16xk16/decode-mlp-down": {
+        "freshTotalMedianMs": 13.7,
+        "reuseTotalMedianMs": 13.3,
+        "speedup": 1.03,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f32-8x32xk16/decode-qkv": {
+        "freshTotalMedianMs": 8.6,
+        "reuseTotalMedianMs": 7.9,
+        "speedup": 1.089,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f32-8x32xk16/decode-out-proj": {
+        "freshTotalMedianMs": 4.9,
+        "reuseTotalMedianMs": 4,
+        "speedup": 1.225,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f32-8x32xk16/decode-mlp-up": {
+        "freshTotalMedianMs": 9.1,
+        "reuseTotalMedianMs": 8.9,
+        "speedup": 1.022,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f32-8x32xk16/decode-mlp-down": {
+        "freshTotalMedianMs": 16.7,
+        "reuseTotalMedianMs": 15.9,
+        "speedup": 1.05,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f16-8x16xk16/decode-qkv": {
+        "freshTotalMedianMs": 4,
+        "reuseTotalMedianMs": 5,
+        "speedup": 0.8,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f16-8x16xk16/decode-out-proj": {
+        "freshTotalMedianMs": 3.1,
+        "reuseTotalMedianMs": 3,
+        "speedup": 1.033,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f16-8x16xk16/decode-mlp-up": {
+        "freshTotalMedianMs": 6.6,
+        "reuseTotalMedianMs": 8,
+        "speedup": 0.825,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "tiled-f16-8x16xk16/decode-mlp-down": {
+        "freshTotalMedianMs": 12,
+        "reuseTotalMedianMs": 11.9,
+        "speedup": 1.008,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "gemv-f32-colwise-64/decode-qkv": {
+        "freshTotalMedianMs": 8,
+        "reuseTotalMedianMs": 7.1,
+        "speedup": 1.127,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "gemv-f32-colwise-64/decode-out-proj": {
+        "freshTotalMedianMs": 3.1,
+        "reuseTotalMedianMs": 3,
+        "speedup": 1.033,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "gemv-f32-colwise-64/decode-mlp-up": {
+        "freshTotalMedianMs": 9,
+        "reuseTotalMedianMs": 8.1,
+        "speedup": 1.111,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      },
+      "gemv-f32-colwise-64/decode-mlp-down": {
+        "freshTotalMedianMs": 9,
+        "reuseTotalMedianMs": 8,
+        "speedup": 1.125,
+        "freshBufferCreations": 45,
+        "reuseBufferCreations": 5
+      }
+    }
+  },
+  "results": [
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f32-8x16xk16",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        8.9,
+        8.8,
+        8.1,
+        8.9,
+        8.4,
+        8,
+        8.9
+      ],
+      "submitTimesMs": [
+        6.7,
+        6.3,
+        5.5,
+        6.4,
+        6.1,
+        6,
+        6.5
+      ],
+      "totalMedianMs": 8.8,
+      "totalMinMs": 8,
+      "totalMaxMs": 8.9,
+      "submitMedianMs": 6.3,
+      "submitMinMs": 5.5,
+      "submitMaxMs": 6.7,
+      "endToEndGflops": 0.402,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f32-8x16xk16",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        7.9,
+        8.1,
+        7.9,
+        9.1,
+        6.9,
+        7.1,
+        6.5
+      ],
+      "submitTimesMs": [
+        5.9,
+        5.7,
+        5.9,
+        6.7,
+        4.9,
+        5.1,
+        4.6
+      ],
+      "totalMedianMs": 7.9,
+      "totalMinMs": 6.5,
+      "totalMaxMs": 9.1,
+      "submitMedianMs": 5.7,
+      "submitMinMs": 4.6,
+      "submitMaxMs": 6.7,
+      "endToEndGflops": 0.448,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f32-8x16xk16",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        2.9,
+        4,
+        3,
+        3,
+        4,
+        3,
+        4
+      ],
+      "submitTimesMs": [
+        2.8,
+        3.8,
+        2.8,
+        2.8,
+        3.8,
+        2.8,
+        3.9
+      ],
+      "totalMedianMs": 3,
+      "totalMinMs": 2.9,
+      "totalMaxMs": 4,
+      "submitMedianMs": 2.8,
+      "submitMinMs": 2.8,
+      "submitMaxMs": 3.9,
+      "endToEndGflops": 0.393,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f32-8x16xk16",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        4.8,
+        2.9,
+        3,
+        3,
+        3,
+        5.2,
+        3
+      ],
+      "submitTimesMs": [
+        4.6,
+        2.9,
+        2.9,
+        2.8,
+        2.9,
+        5,
+        2.9
+      ],
+      "totalMedianMs": 3,
+      "totalMinMs": 2.9,
+      "totalMaxMs": 5.2,
+      "submitMedianMs": 2.9,
+      "submitMinMs": 2.8,
+      "submitMaxMs": 5,
+      "endToEndGflops": 0.393,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f32-8x16xk16",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        9.1,
+        10,
+        9.1,
+        10,
+        9,
+        9,
+        9
+      ],
+      "submitTimesMs": [
+        6.6,
+        7.4,
+        6.2,
+        7.4,
+        6.3,
+        6.4,
+        6.2
+      ],
+      "totalMedianMs": 9.1,
+      "totalMinMs": 9,
+      "totalMaxMs": 10,
+      "submitMedianMs": 6.4,
+      "submitMinMs": 6.2,
+      "submitMaxMs": 7.4,
+      "endToEndGflops": 0.519,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f32-8x16xk16",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        7,
+        8.4,
+        8.1,
+        8,
+        9.3,
+        7.4,
+        8
+      ],
+      "submitTimesMs": [
+        4.2,
+        5.9,
+        5.5,
+        5.1,
+        6.6,
+        4.7,
+        5.3
+      ],
+      "totalMedianMs": 8,
+      "totalMinMs": 7,
+      "totalMaxMs": 9.3,
+      "submitMedianMs": 5.3,
+      "submitMinMs": 4.2,
+      "submitMaxMs": 6.6,
+      "endToEndGflops": 0.59,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f32-8x16xk16",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        13.6,
+        15.2,
+        13.4,
+        14.2,
+        14,
+        13.7,
+        12.9
+      ],
+      "submitTimesMs": [
+        10.6,
+        12.1,
+        10.4,
+        11.1,
+        11.4,
+        10.7,
+        10.1
+      ],
+      "totalMedianMs": 13.7,
+      "totalMinMs": 12.9,
+      "totalMaxMs": 15.2,
+      "submitMedianMs": 10.7,
+      "submitMinMs": 10.1,
+      "submitMaxMs": 12.1,
+      "endToEndGflops": 0.344,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f32-8x16xk16",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        13,
+        13,
+        14,
+        12.6,
+        15.8,
+        13.3,
+        15.3
+      ],
+      "submitTimesMs": [
+        10.1,
+        9.9,
+        11.1,
+        9.9,
+        12.8,
+        10.6,
+        12.6
+      ],
+      "totalMedianMs": 13.3,
+      "totalMinMs": 12.6,
+      "totalMaxMs": 15.8,
+      "submitMedianMs": 10.6,
+      "submitMinMs": 9.9,
+      "submitMaxMs": 12.8,
+      "endToEndGflops": 0.355,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f32-8x32xk16",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        32,
+        8
+      ],
+      "tileSize": [
+        8,
+        32
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        9.5,
+        7.9,
+        8,
+        8.8,
+        8.5,
+        8.9,
+        8.6
+      ],
+      "submitTimesMs": [
+        7,
+        5.8,
+        5.8,
+        6.4,
+        5.9,
+        6.5,
+        6.1
+      ],
+      "totalMedianMs": 8.6,
+      "totalMinMs": 7.9,
+      "totalMaxMs": 9.5,
+      "submitMedianMs": 6.1,
+      "submitMinMs": 5.8,
+      "submitMaxMs": 7,
+      "endToEndGflops": 0.412,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f32-8x32xk16",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        32,
+        8
+      ],
+      "tileSize": [
+        8,
+        32
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        7,
+        8,
+        7.7,
+        7.9,
+        8.3,
+        8,
+        7.3
+      ],
+      "submitTimesMs": [
+        4.6,
+        5.5,
+        5.2,
+        5.5,
+        5.9,
+        5.7,
+        5
+      ],
+      "totalMedianMs": 7.9,
+      "totalMinMs": 7,
+      "totalMaxMs": 8.3,
+      "submitMedianMs": 5.5,
+      "submitMinMs": 4.6,
+      "submitMaxMs": 5.9,
+      "endToEndGflops": 0.448,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f32-8x32xk16",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        32,
+        8
+      ],
+      "tileSize": [
+        8,
+        32
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        4.9,
+        4,
+        3.6,
+        4.9,
+        5,
+        5,
+        5.1
+      ],
+      "submitTimesMs": [
+        4.8,
+        3.9,
+        3.3,
+        4.8,
+        4.8,
+        4.9,
+        4.8
+      ],
+      "totalMedianMs": 4.9,
+      "totalMinMs": 3.6,
+      "totalMaxMs": 5.1,
+      "submitMedianMs": 4.8,
+      "submitMinMs": 3.3,
+      "submitMaxMs": 4.9,
+      "endToEndGflops": 0.241,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f32-8x32xk16",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        32,
+        8
+      ],
+      "tileSize": [
+        8,
+        32
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        3.9,
+        5.1,
+        6.1,
+        3.9,
+        4,
+        4,
+        4
+      ],
+      "submitTimesMs": [
+        3.9,
+        4.9,
+        5.8,
+        3.7,
+        3.8,
+        3.8,
+        3.8
+      ],
+      "totalMedianMs": 4,
+      "totalMinMs": 3.9,
+      "totalMaxMs": 6.1,
+      "submitMedianMs": 3.8,
+      "submitMinMs": 3.7,
+      "submitMaxMs": 5.8,
+      "endToEndGflops": 0.295,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f32-8x32xk16",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        32,
+        8
+      ],
+      "tileSize": [
+        8,
+        32
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        8.6,
+        9.3,
+        9,
+        9.1,
+        10,
+        9.8,
+        9
+      ],
+      "submitTimesMs": [
+        5.5,
+        6.7,
+        6.1,
+        6.3,
+        7.1,
+        7,
+        6.3
+      ],
+      "totalMedianMs": 9.1,
+      "totalMinMs": 8.6,
+      "totalMaxMs": 10,
+      "submitMedianMs": 6.3,
+      "submitMinMs": 5.5,
+      "submitMaxMs": 7.1,
+      "endToEndGflops": 0.519,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f32-8x32xk16",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        32,
+        8
+      ],
+      "tileSize": [
+        8,
+        32
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        8.1,
+        8,
+        9.5,
+        9,
+        10,
+        8,
+        8.9
+      ],
+      "submitTimesMs": [
+        5.3,
+        5.2,
+        6.7,
+        5.9,
+        7.1,
+        5.1,
+        6.1
+      ],
+      "totalMedianMs": 8.9,
+      "totalMinMs": 8,
+      "totalMaxMs": 10,
+      "submitMedianMs": 5.9,
+      "submitMinMs": 5.1,
+      "submitMaxMs": 7.1,
+      "endToEndGflops": 0.53,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f32-8x32xk16",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        32,
+        8
+      ],
+      "tileSize": [
+        8,
+        32
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        16.6,
+        16.8,
+        17,
+        16.7,
+        15,
+        17,
+        15.7
+      ],
+      "submitTimesMs": [
+        13.4,
+        14,
+        13.9,
+        13.7,
+        11.9,
+        14,
+        12.6
+      ],
+      "totalMedianMs": 16.7,
+      "totalMinMs": 15,
+      "totalMaxMs": 17,
+      "submitMedianMs": 13.7,
+      "submitMinMs": 11.9,
+      "submitMaxMs": 14,
+      "endToEndGflops": 0.283,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f32-8x32xk16",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        32,
+        8
+      ],
+      "tileSize": [
+        8,
+        32
+      ],
+      "tileK": 16,
+      "dtype": "f32",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        17,
+        15,
+        15.9,
+        16.5,
+        15.5,
+        15.9,
+        14.6
+      ],
+      "submitTimesMs": [
+        12.7,
+        12.3,
+        13.2,
+        13.5,
+        12.8,
+        13.2,
+        11.6
+      ],
+      "totalMedianMs": 15.9,
+      "totalMinMs": 14.6,
+      "totalMaxMs": 17,
+      "submitMedianMs": 12.8,
+      "submitMinMs": 11.6,
+      "submitMaxMs": 13.5,
+      "endToEndGflops": 0.297,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f16-8x16xk16",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f16",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "submitTimesMs": [
+        3.8,
+        3.8,
+        3.8,
+        3.8,
+        3.8,
+        3.8,
+        3.8
+      ],
+      "totalMedianMs": 4,
+      "totalMinMs": 4,
+      "totalMaxMs": 4,
+      "submitMedianMs": 3.8,
+      "submitMinMs": 3.8,
+      "submitMaxMs": 3.8,
+      "endToEndGflops": 0.885,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f16-8x16xk16",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f16",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        5,
+        6,
+        6,
+        3.7,
+        4.4,
+        4,
+        6
+      ],
+      "submitTimesMs": [
+        4.8,
+        5.8,
+        5.8,
+        3.5,
+        4.4,
+        3.9,
+        5.9
+      ],
+      "totalMedianMs": 5,
+      "totalMinMs": 3.7,
+      "totalMaxMs": 6,
+      "submitMedianMs": 4.8,
+      "submitMinMs": 3.5,
+      "submitMaxMs": 5.9,
+      "endToEndGflops": 0.708,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f16-8x16xk16",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f16",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        3.9,
+        3,
+        4,
+        3.1,
+        3.9,
+        3,
+        3
+      ],
+      "submitTimesMs": [
+        3.9,
+        2.9,
+        3.7,
+        2.9,
+        3.9,
+        2.9,
+        2.9
+      ],
+      "totalMedianMs": 3.1,
+      "totalMinMs": 3,
+      "totalMaxMs": 4,
+      "submitMedianMs": 2.9,
+      "submitMinMs": 2.9,
+      "submitMaxMs": 3.9,
+      "endToEndGflops": 0.381,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f16-8x16xk16",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f16",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3.9,
+        4.1
+      ],
+      "submitTimesMs": [
+        2.9,
+        2.9,
+        2.8,
+        2.9,
+        2.9,
+        3.9,
+        3.9
+      ],
+      "totalMedianMs": 3,
+      "totalMinMs": 3,
+      "totalMaxMs": 4.1,
+      "submitMedianMs": 2.9,
+      "submitMinMs": 2.8,
+      "submitMaxMs": 3.9,
+      "endToEndGflops": 0.393,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f16-8x16xk16",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f16",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        6.1,
+        7.9,
+        7.1,
+        8.1,
+        5.9,
+        6,
+        6.6
+      ],
+      "submitTimesMs": [
+        4.5,
+        6.5,
+        5.3,
+        6.4,
+        4.3,
+        4.4,
+        4.8
+      ],
+      "totalMedianMs": 6.6,
+      "totalMinMs": 5.9,
+      "totalMaxMs": 8.1,
+      "submitMedianMs": 4.8,
+      "submitMinMs": 4.3,
+      "submitMaxMs": 6.5,
+      "endToEndGflops": 0.715,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f16-8x16xk16",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f16",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        8.1,
+        8,
+        8,
+        7,
+        8.3,
+        7.7,
+        7
+      ],
+      "submitTimesMs": [
+        6.3,
+        6.5,
+        6.5,
+        5.5,
+        6.3,
+        6.1,
+        5.3
+      ],
+      "totalMedianMs": 8,
+      "totalMinMs": 7,
+      "totalMaxMs": 8.3,
+      "submitMedianMs": 6.3,
+      "submitMinMs": 5.3,
+      "submitMaxMs": 6.5,
+      "endToEndGflops": 0.59,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "tiled-f16-8x16xk16",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f16",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        13,
+        12,
+        13.1,
+        11.9,
+        12.1,
+        11.9,
+        12
+      ],
+      "submitTimesMs": [
+        11.2,
+        10.2,
+        11.3,
+        10.1,
+        10.3,
+        10.2,
+        10.4
+      ],
+      "totalMedianMs": 12,
+      "totalMinMs": 11.9,
+      "totalMaxMs": 13.1,
+      "submitMedianMs": 10.3,
+      "submitMinMs": 10.1,
+      "submitMaxMs": 11.3,
+      "endToEndGflops": 0.393,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "tiled-f16-8x16xk16",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        16,
+        8
+      ],
+      "tileSize": [
+        8,
+        16
+      ],
+      "tileK": 16,
+      "dtype": "f16",
+      "dispatchStrategy": "tiled-output-grid",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        11,
+        12,
+        10.9,
+        11.9,
+        12.1,
+        11.5,
+        11.9
+      ],
+      "submitTimesMs": [
+        9.5,
+        10.3,
+        9.4,
+        10.4,
+        10.5,
+        9.9,
+        10.4
+      ],
+      "totalMedianMs": 11.9,
+      "totalMinMs": 10.9,
+      "totalMaxMs": 12.1,
+      "submitMedianMs": 10.3,
+      "submitMinMs": 9.4,
+      "submitMaxMs": 10.5,
+      "endToEndGflops": 0.397,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "gemv-f32-colwise-64",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        64,
+        1
+      ],
+      "tileSize": null,
+      "tileK": null,
+      "dtype": "f32",
+      "dispatchStrategy": "one-workgroup-per-column",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        8,
+        8,
+        8.1,
+        8,
+        8.9,
+        9.1,
+        7.5
+      ],
+      "submitTimesMs": [
+        5.5,
+        5.6,
+        5.7,
+        5.6,
+        6.6,
+        6.7,
+        5
+      ],
+      "totalMedianMs": 8,
+      "totalMinMs": 7.5,
+      "totalMaxMs": 9.1,
+      "submitMedianMs": 5.6,
+      "submitMinMs": 5,
+      "submitMaxMs": 6.7,
+      "endToEndGflops": 0.442,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "gemv-f32-colwise-64",
+      "shape": {
+        "name": "decode-qkv",
+        "m": 1,
+        "k": 768,
+        "n": 2304
+      },
+      "workgroupSize": [
+        64,
+        1
+      ],
+      "tileSize": null,
+      "tileK": null,
+      "dtype": "f32",
+      "dispatchStrategy": "one-workgroup-per-column",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        6,
+        7.1,
+        7.9,
+        7,
+        7,
+        7.1,
+        7.9
+      ],
+      "submitTimesMs": [
+        3.8,
+        4.7,
+        5.7,
+        5,
+        4.7,
+        4.7,
+        6
+      ],
+      "totalMedianMs": 7.1,
+      "totalMinMs": 6,
+      "totalMaxMs": 7.9,
+      "submitMedianMs": 4.7,
+      "submitMinMs": 3.8,
+      "submitMaxMs": 6,
+      "endToEndGflops": 0.498,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "gemv-f32-colwise-64",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        64,
+        1
+      ],
+      "tileSize": null,
+      "tileK": null,
+      "dtype": "f32",
+      "dispatchStrategy": "one-workgroup-per-column",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        4,
+        3,
+        3.1,
+        2.9,
+        3.1,
+        3.5,
+        2.9
+      ],
+      "submitTimesMs": [
+        3.8,
+        2.8,
+        2.8,
+        2.9,
+        2.9,
+        3.3,
+        2.9
+      ],
+      "totalMedianMs": 3.1,
+      "totalMinMs": 2.9,
+      "totalMaxMs": 4,
+      "submitMedianMs": 2.9,
+      "submitMinMs": 2.8,
+      "submitMaxMs": 3.8,
+      "endToEndGflops": 0.381,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "gemv-f32-colwise-64",
+      "shape": {
+        "name": "decode-out-proj",
+        "m": 1,
+        "k": 768,
+        "n": 768
+      },
+      "workgroupSize": [
+        64,
+        1
+      ],
+      "tileSize": null,
+      "tileK": null,
+      "dtype": "f32",
+      "dispatchStrategy": "one-workgroup-per-column",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        3,
+        2.9,
+        3,
+        3,
+        3,
+        3.1,
+        3.9
+      ],
+      "submitTimesMs": [
+        2.8,
+        2.7,
+        2.9,
+        2.9,
+        2.8,
+        2.8,
+        3.8
+      ],
+      "totalMedianMs": 3,
+      "totalMinMs": 2.9,
+      "totalMaxMs": 3.9,
+      "submitMedianMs": 2.8,
+      "submitMinMs": 2.7,
+      "submitMaxMs": 3.8,
+      "endToEndGflops": 0.393,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "gemv-f32-colwise-64",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        64,
+        1
+      ],
+      "tileSize": null,
+      "tileK": null,
+      "dtype": "f32",
+      "dispatchStrategy": "one-workgroup-per-column",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        8.9,
+        9,
+        10,
+        9.1,
+        8.4,
+        9,
+        9.1
+      ],
+      "submitTimesMs": [
+        5.9,
+        6.2,
+        7.2,
+        6,
+        5.7,
+        6,
+        6
+      ],
+      "totalMedianMs": 9,
+      "totalMinMs": 8.4,
+      "totalMaxMs": 10,
+      "submitMedianMs": 6,
+      "submitMinMs": 5.7,
+      "submitMaxMs": 7.2,
+      "endToEndGflops": 0.524,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "gemv-f32-colwise-64",
+      "shape": {
+        "name": "decode-mlp-up",
+        "m": 1,
+        "k": 768,
+        "n": 3072
+      },
+      "workgroupSize": [
+        64,
+        1
+      ],
+      "tileSize": null,
+      "tileK": null,
+      "dtype": "f32",
+      "dispatchStrategy": "one-workgroup-per-column",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        10,
+        8,
+        8,
+        9,
+        8,
+        8.4,
+        8.1
+      ],
+      "submitTimesMs": [
+        7.2,
+        5.5,
+        5.2,
+        6.1,
+        5.4,
+        5.9,
+        5.2
+      ],
+      "totalMedianMs": 8.1,
+      "totalMinMs": 8,
+      "totalMaxMs": 10,
+      "submitMedianMs": 5.5,
+      "submitMinMs": 5.2,
+      "submitMaxMs": 7.2,
+      "endToEndGflops": 0.583,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "fresh-buffers",
+      "kernel": "gemv-f32-colwise-64",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        64,
+        1
+      ],
+      "tileSize": null,
+      "tileK": null,
+      "dtype": "f32",
+      "dispatchStrategy": "one-workgroup-per-column",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 45,
+      "totalTimesMs": [
+        9,
+        10,
+        9,
+        9,
+        8,
+        10,
+        9
+      ],
+      "submitTimesMs": [
+        6,
+        7.2,
+        5.9,
+        6.2,
+        5.2,
+        7.2,
+        6
+      ],
+      "totalMedianMs": 9,
+      "totalMinMs": 8,
+      "totalMaxMs": 10,
+      "submitMedianMs": 6,
+      "submitMinMs": 5.2,
+      "submitMaxMs": 7.2,
+      "endToEndGflops": 0.524,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    },
+    {
+      "lifecycleMode": "reuse-buffers",
+      "kernel": "gemv-f32-colwise-64",
+      "shape": {
+        "name": "decode-mlp-down",
+        "m": 1,
+        "k": 3072,
+        "n": 768
+      },
+      "workgroupSize": [
+        64,
+        1
+      ],
+      "tileSize": null,
+      "tileK": null,
+      "dtype": "f32",
+      "dispatchStrategy": "one-workgroup-per-column",
+      "warmupIterations": 2,
+      "iterations": 7,
+      "repeatDispatches": 100,
+      "readbackEachIteration": true,
+      "bufferCreationCount": 5,
+      "totalTimesMs": [
+        7.9,
+        8.1,
+        8,
+        9,
+        7.9,
+        7.1,
+        10
+      ],
+      "submitTimesMs": [
+        5.4,
+        5.4,
+        5.2,
+        6.1,
+        5.4,
+        4.2,
+        7.1
+      ],
+      "totalMedianMs": 8,
+      "totalMinMs": 7.1,
+      "totalMaxMs": 10,
+      "submitMedianMs": 5.4,
+      "submitMinMs": 4.2,
+      "submitMaxMs": 7.1,
+      "endToEndGflops": 0.59,
+      "correctness": {
+        "passed": true,
+        "maxAbsDiff": 0
+      }
+    }
+  ]
+}

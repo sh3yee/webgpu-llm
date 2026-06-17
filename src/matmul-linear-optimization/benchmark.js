@@ -17,6 +17,8 @@ const DEFAULT_SHAPES = [
   { name: "prefill64-mlp-down", m: 64, k: 3072, n: 768 },
 ];
 
+const DECODE_SHAPES = DEFAULT_SHAPES.filter((shape) => shape.m === 1);
+
 const F32_BINDINGS = `
 struct Shape {
   m: u32,
@@ -370,6 +372,107 @@ function createTiledF16Kernel(tileRows, tileCols, tileK = 16) {
   };
 }
 
+function createGemvF32Shader(workgroupSize) {
+  return `
+${F32_BINDINGS}
+
+const WORKGROUP_SIZE = ${workgroupSize}u;
+var<workgroup> partialSums: array<f32, ${workgroupSize}>;
+
+@compute @workgroup_size(${workgroupSize})
+fn main(
+  @builtin(workgroup_id) workgroup_id: vec3<u32>,
+  @builtin(local_invocation_id) local_id: vec3<u32>
+) {
+  let col = workgroup_id.x;
+  let localIndex = local_id.x;
+
+  var sum = 0.0;
+  for (var i = localIndex; i < shape.k; i = i + WORKGROUP_SIZE) {
+    sum = sum + a[i] * b[i * shape.n + col];
+  }
+
+  partialSums[localIndex] = sum;
+  workgroupBarrier();
+
+  var stride = WORKGROUP_SIZE / 2u;
+  loop {
+    if (localIndex < stride) {
+      partialSums[localIndex] = partialSums[localIndex] + partialSums[localIndex + stride];
+    }
+
+    workgroupBarrier();
+
+    if (stride == 1u) {
+      break;
+    }
+    stride = stride / 2u;
+  }
+
+  if (localIndex == 0u) {
+    c[col] = partialSums[0];
+  }
+}
+`;
+}
+
+function createGemvF16Shader(workgroupSize) {
+  return `
+${F16_BINDINGS}
+
+const WORKGROUP_SIZE = ${workgroupSize}u;
+var<workgroup> partialSums: array<f32, ${workgroupSize}>;
+
+@compute @workgroup_size(${workgroupSize})
+fn main(
+  @builtin(workgroup_id) workgroup_id: vec3<u32>,
+  @builtin(local_invocation_id) local_id: vec3<u32>
+) {
+  let col = workgroup_id.x;
+  let localIndex = local_id.x;
+
+  var sum = 0.0;
+  for (var i = localIndex; i < shape.k; i = i + WORKGROUP_SIZE) {
+    sum = sum + f32(a[i]) * f32(b[i * shape.n + col]);
+  }
+
+  partialSums[localIndex] = sum;
+  workgroupBarrier();
+
+  var stride = WORKGROUP_SIZE / 2u;
+  loop {
+    if (localIndex < stride) {
+      partialSums[localIndex] = partialSums[localIndex] + partialSums[localIndex + stride];
+    }
+
+    workgroupBarrier();
+
+    if (stride == 1u) {
+      break;
+    }
+    stride = stride / 2u;
+  }
+
+  if (localIndex == 0u) {
+    c[col] = partialSums[0];
+  }
+}
+`;
+}
+
+function createGemvKernel(dtype, workgroupSize = 256) {
+  return {
+    name: `gemv-${dtype}-colwise-${workgroupSize}`,
+    shader: dtype === "f16" ? createGemvF16Shader(workgroupSize) : createGemvF32Shader(workgroupSize),
+    workgroupSize: [workgroupSize, 1],
+    tileSize: null,
+    tileK: null,
+    dtype,
+    dispatchStrategy: "one-workgroup-per-column",
+    requiredFeatures: dtype === "f16" ? ["shader-f16"] : [],
+  };
+}
+
 const KERNELS = [
   {
     name: "naive-f32",
@@ -387,6 +490,25 @@ const KERNELS = [
   createTiledKernel(8, 32, 16),
   createSpecialized16x16F16Kernel(),
   createTiledF16Kernel(8, 16, 16),
+];
+
+const GEMV_KERNELS = [
+  createSpecialized16x16Kernel(),
+  createTiledKernel(8, 16, 16),
+  createTiledKernel(8, 32, 16),
+  createSpecialized16x16F16Kernel(),
+  createTiledF16Kernel(8, 16, 16),
+  createGemvKernel("f32", 64),
+  createGemvKernel("f32", 128),
+  createGemvKernel("f32", 256),
+  createGemvKernel("f16", 256),
+];
+
+const FINAL_DECODE_KERNELS = [
+  createTiledKernel(8, 16, 16),
+  createTiledKernel(8, 32, 16),
+  createTiledF16Kernel(8, 16, 16),
+  createGemvKernel("f32", 64),
 ];
 
 function createInput(length, offset) {
@@ -516,6 +638,34 @@ function summarizeTimes(times, shape) {
   };
 }
 
+function summarizeLifecycleTimes(times, shape) {
+  const totalMedianMs = median(times.map((time) => time.totalMs));
+  const submitMedianMs = median(times.map((time) => time.submitMs));
+  const operations = 2 * shape.m * shape.k * shape.n;
+  const endToEndGflops = operations / (totalMedianMs / 1000) / 1e9;
+
+  return {
+    totalMedianMs: round(totalMedianMs),
+    totalMinMs: round(Math.min(...times.map((time) => time.totalMs))),
+    totalMaxMs: round(Math.max(...times.map((time) => time.totalMs))),
+    submitMedianMs: round(submitMedianMs),
+    submitMinMs: round(Math.min(...times.map((time) => time.submitMs))),
+    submitMaxMs: round(Math.max(...times.map((time) => time.submitMs))),
+    endToEndGflops: round(endToEndGflops),
+  };
+}
+
+function getDispatchSize(kernel, shape) {
+  return {
+    x: kernel.dispatchStrategy === "one-workgroup-per-column"
+      ? shape.n
+      : Math.ceil(shape.n / kernel.workgroupSize[0]),
+    y: kernel.dispatchStrategy === "one-workgroup-per-column"
+      ? 1
+      : Math.ceil(shape.m / kernel.workgroupSize[1]),
+  };
+}
+
 async function createDevice() {
   if (!navigator.gpu) {
     throw new Error("WebGPU 不可用：navigator.gpu 不存在。");
@@ -578,8 +728,7 @@ async function runOneShape(device, pipeline, bindGroupLayout, kernel, shape, opt
     ],
   });
 
-  const dispatchX = Math.ceil(shape.n / kernel.workgroupSize[0]);
-  const dispatchY = Math.ceil(shape.m / kernel.workgroupSize[1]);
+  const dispatchSize = getDispatchSize(kernel, shape);
 
   async function submitRepeated(repeatDispatches, copyToReadBuffer = false) {
     const encoder = device.createCommandEncoder();
@@ -588,7 +737,7 @@ async function runOneShape(device, pipeline, bindGroupLayout, kernel, shape, opt
     pass.setBindGroup(0, bindGroup);
 
     for (let index = 0; index < repeatDispatches; index += 1) {
-      pass.dispatchWorkgroups(dispatchX, dispatchY);
+      pass.dispatchWorkgroups(dispatchSize.x, dispatchSize.y);
     }
 
     pass.end();
@@ -642,6 +791,7 @@ async function runOneShape(device, pipeline, bindGroupLayout, kernel, shape, opt
     tileSize: kernel.tileSize,
     tileK: kernel.tileK,
     dtype: kernel.dtype,
+    dispatchStrategy: kernel.dispatchStrategy || "tiled-output-grid",
     warmupIterations: options.warmupIterations,
     iterations: options.iterations,
     repeatDispatches: options.repeatDispatches,
@@ -652,18 +802,187 @@ async function runOneShape(device, pipeline, bindGroupLayout, kernel, shape, opt
   };
 }
 
-export async function runMatmulBenchmark({ onLog } = {}) {
-  const options = {
-    warmupIterations: 2,
-    iterations: 5,
-    repeatDispatches: 100,
-  };
+function createBenchmarkBuffers(device, gpuA, gpuB, outputBytes, shapeUniform) {
+  const aBuffer = device.createBuffer({
+    size: gpuA.byteLength,
+    usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+  });
+  const bBuffer = device.createBuffer({
+    size: gpuB.byteLength,
+    usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+  });
+  const cBuffer = device.createBuffer({
+    size: outputBytes,
+    usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
+  });
+  const readBuffer = device.createBuffer({
+    size: outputBytes,
+    usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
+  });
+  const shapeBuffer = device.createBuffer({
+    size: shapeUniform.byteLength,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+  });
 
+  return {
+    buffers: { aBuffer, bBuffer, cBuffer, readBuffer, shapeBuffer },
+    bufferCreationCount: 5,
+  };
+}
+
+function destroyBenchmarkBuffers({ aBuffer, bBuffer, cBuffer, readBuffer, shapeBuffer }) {
+  for (const buffer of [aBuffer, bBuffer, cBuffer, readBuffer, shapeBuffer]) {
+    buffer.destroy();
+  }
+}
+
+function createBenchmarkBindGroup(device, bindGroupLayout, buffers) {
+  return device.createBindGroup({
+    layout: bindGroupLayout,
+    entries: [
+      { binding: 0, resource: { buffer: buffers.aBuffer } },
+      { binding: 1, resource: { buffer: buffers.bBuffer } },
+      { binding: 2, resource: { buffer: buffers.cBuffer } },
+      { binding: 3, resource: { buffer: buffers.shapeBuffer } },
+    ],
+  });
+}
+
+async function submitLifecycleTrial(device, pipeline, bindGroup, buffers, kernel, shape, outputBytes, repeatDispatches) {
+  const dispatchSize = getDispatchSize(kernel, shape);
+  const encoder = device.createCommandEncoder();
+  const pass = encoder.beginComputePass();
+  pass.setPipeline(pipeline);
+  pass.setBindGroup(0, bindGroup);
+
+  for (let index = 0; index < repeatDispatches; index += 1) {
+    pass.dispatchWorkgroups(dispatchSize.x, dispatchSize.y);
+  }
+
+  pass.end();
+  encoder.copyBufferToBuffer(buffers.cBuffer, 0, buffers.readBuffer, 0, outputBytes);
+
+  const commands = encoder.finish();
+  const submitStart = performance.now();
+  device.queue.submit([commands]);
+  await device.queue.onSubmittedWorkDone();
+  const submitMs = performance.now() - submitStart;
+
+  await buffers.readBuffer.mapAsync(GPUMapMode.READ);
+  const output = new Float32Array(buffers.readBuffer.getMappedRange().slice(0));
+  buffers.readBuffer.unmap();
+
+  return { submitMs, output };
+}
+
+async function runBufferLifecycleCase(device, pipeline, bindGroupLayout, kernel, shape, lifecycleMode, options, onLog) {
+  const a = createInput(shape.m * shape.k, 3);
+  const b = createInput(shape.k * shape.n, 11);
+  const gpuA = kernel.dtype === "f16" ? toFloat16Array(a) : a;
+  const gpuB = kernel.dtype === "f16" ? toFloat16Array(b) : b;
+  const outputBytes = shape.m * shape.n * Float32Array.BYTES_PER_ELEMENT;
+  const shapeUniform = createShapeUniform(shape);
+  let bufferCreationCount = 0;
+  let reusableBuffers = null;
+  let reusableBindGroup = null;
+  let lastOutput = null;
+
+  async function runTrial() {
+    const totalStart = performance.now();
+    let buffers;
+    let bindGroup;
+
+    if (lifecycleMode === "reuse-buffers") {
+      buffers = reusableBuffers;
+      bindGroup = reusableBindGroup;
+    } else {
+      const created = createBenchmarkBuffers(device, gpuA, gpuB, outputBytes, shapeUniform);
+      buffers = created.buffers;
+      bindGroup = createBenchmarkBindGroup(device, bindGroupLayout, buffers);
+      bufferCreationCount += created.bufferCreationCount;
+    }
+
+    device.queue.writeBuffer(buffers.aBuffer, 0, gpuA);
+    device.queue.writeBuffer(buffers.bBuffer, 0, gpuB);
+    device.queue.writeBuffer(buffers.shapeBuffer, 0, shapeUniform);
+
+    const { submitMs, output } = await submitLifecycleTrial(
+      device,
+      pipeline,
+      bindGroup,
+      buffers,
+      kernel,
+      shape,
+      outputBytes,
+      options.repeatDispatches,
+    );
+    lastOutput = output;
+
+    if (lifecycleMode === "fresh-buffers") {
+      destroyBenchmarkBuffers(buffers);
+    }
+
+    return {
+      totalMs: performance.now() - totalStart,
+      submitMs,
+    };
+  }
+
+  if (lifecycleMode === "reuse-buffers") {
+    const created = createBenchmarkBuffers(device, gpuA, gpuB, outputBytes, shapeUniform);
+    reusableBuffers = created.buffers;
+    reusableBindGroup = createBenchmarkBindGroup(device, bindGroupLayout, reusableBuffers);
+    bufferCreationCount += created.bufferCreationCount;
+  }
+
+  for (let index = 0; index < options.warmupIterations; index += 1) {
+    await runTrial();
+  }
+
+  const times = [];
+  for (let index = 0; index < options.iterations; index += 1) {
+    times.push(await runTrial());
+  }
+
+  if (lifecycleMode === "reuse-buffers") {
+    destroyBenchmarkBuffers(reusableBuffers);
+  }
+
+  const sampleRows = buildSampleIndexes(shape.m);
+  const sampleCols = buildSampleIndexes(shape.n);
+  const reference = cpuMatmulReference(a, b, shape, sampleRows, sampleCols);
+  const correctness = verifySample(lastOutput, reference, kernel.dtype === "f16" ? 0.25 : 0.001);
+  const summary = summarizeLifecycleTimes(times, shape);
+
+  onLog?.(`${lifecycleMode} ${kernel.name} ${shape.name}: total median=${summary.totalMedianMs}ms, submit median=${summary.submitMedianMs}ms, buffers=${bufferCreationCount}, correctness=${correctness.passed ? "pass" : "fail"}`);
+
+  return {
+    lifecycleMode,
+    kernel: kernel.name,
+    shape,
+    workgroupSize: kernel.workgroupSize,
+    tileSize: kernel.tileSize,
+    tileK: kernel.tileK,
+    dtype: kernel.dtype,
+    dispatchStrategy: kernel.dispatchStrategy || "tiled-output-grid",
+    warmupIterations: options.warmupIterations,
+    iterations: options.iterations,
+    repeatDispatches: options.repeatDispatches,
+    readbackEachIteration: true,
+    bufferCreationCount,
+    totalTimesMs: times.map((time) => round(time.totalMs)),
+    submitTimesMs: times.map((time) => round(time.submitMs)),
+    ...summary,
+    correctness,
+  };
+}
+
+async function runKernelSuite({ namePrefix, kind, shapes, kernels, options, onLog }) {
   const { adapter, device, supportedFeatures } = await createDevice();
-  const runnableKernels = KERNELS.filter((kernel) =>
+  const runnableKernels = kernels.filter((kernel) =>
     kernel.requiredFeatures.every((feature) => supportedFeatures.has(feature)),
   );
-  const skippedKernels = KERNELS.filter((kernel) => !runnableKernels.includes(kernel)).map((kernel) => ({
+  const skippedKernels = kernels.filter((kernel) => !runnableKernels.includes(kernel)).map((kernel) => ({
     name: kernel.name,
     missingFeatures: kernel.requiredFeatures.filter((feature) => !supportedFeatures.has(feature)),
   }));
@@ -678,7 +997,7 @@ export async function runMatmulBenchmark({ onLog } = {}) {
   const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] });
 
   const results = [];
-  onLog?.(`开始 MatMul benchmark: kernels=${runnableKernels.length}, shapes=${DEFAULT_SHAPES.length}`);
+  onLog?.(`开始 ${kind}: kernels=${runnableKernels.length}, shapes=${shapes.length}`);
   for (const skipped of skippedKernels) {
     onLog?.(`跳过 kernel: ${skipped.name}, missing features=${skipped.missingFeatures.join(", ")}`);
   }
@@ -694,7 +1013,7 @@ export async function runMatmulBenchmark({ onLog } = {}) {
     });
 
     onLog?.(`开始 kernel: ${kernel.name}`);
-    for (const shape of DEFAULT_SHAPES) {
+    for (const shape of shapes) {
       results.push(await runOneShape(device, pipeline, bindGroupLayout, kernel, shape, options, onLog));
     }
   }
@@ -713,12 +1032,29 @@ export async function runMatmulBenchmark({ onLog } = {}) {
       ];
     }),
   );
-  const name = `matmul-f32-f16-comparison-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+  const fastestByShape = Object.fromEntries(
+    shapes.map((shape) => {
+      const shapeResults = results
+        .filter((result) => result.shape.name === shape.name)
+        .toSorted((a, b) => a.avgDispatchMedianMs - b.avgDispatchMedianMs);
+      const fastest = shapeResults[0];
+
+      return [
+        shape.name,
+        {
+          kernel: fastest.kernel,
+          avgDispatchMedianMs: fastest.avgDispatchMedianMs,
+          gflops: fastest.gflops,
+        },
+      ];
+    }),
+  );
+  const name = `${namePrefix}-${new Date().toISOString().replace(/[:.]/g, "-")}`;
 
   const report = {
     name,
-    kind: "matmul-linear-optimization",
-    kernels: runnableKernels.map(({ name, workgroupSize, tileSize, tileK, dtype, requiredFeatures }) => ({ name, workgroupSize, tileSize, tileK, dtype, requiredFeatures })),
+    kind,
+    kernels: runnableKernels.map(({ name, workgroupSize, tileSize, tileK, dtype, dispatchStrategy, requiredFeatures }) => ({ name, workgroupSize, tileSize, tileK, dtype, dispatchStrategy: dispatchStrategy || "tiled-output-grid", requiredFeatures })),
     skippedKernels,
     supportedFeatures: [...supportedFeatures],
     timestamp: new Date().toISOString(),
@@ -726,15 +1062,176 @@ export async function runMatmulBenchmark({ onLog } = {}) {
     gpuAdapter: getAdapterInfo(adapter),
     userAgent: navigator.userAgent,
     summary: {
-      shapeCount: DEFAULT_SHAPES.length,
+      shapeCount: shapes.length,
       resultCount: results.length,
       correctnessPassed: failed.length === 0,
       failedResults: failed.map((result) => ({ kernel: result.kernel, shape: result.shape.name })),
       kernelSummaries,
+      fastestByShape,
     },
     results,
   };
 
   device.destroy();
   return report;
+}
+
+async function runBufferReuseSuite({ onLog } = {}) {
+  const options = {
+    warmupIterations: 2,
+    iterations: 7,
+    repeatDispatches: 100,
+  };
+  const lifecycleModes = ["fresh-buffers", "reuse-buffers"];
+  const { adapter, device, supportedFeatures } = await createDevice();
+  const kernels = FINAL_DECODE_KERNELS.filter((kernel) =>
+    kernel.requiredFeatures.every((feature) => supportedFeatures.has(feature)),
+  );
+  const skippedKernels = FINAL_DECODE_KERNELS.filter((kernel) => !kernels.includes(kernel)).map((kernel) => ({
+    name: kernel.name,
+    missingFeatures: kernel.requiredFeatures.filter((feature) => !supportedFeatures.has(feature)),
+  }));
+  const bindGroupLayout = device.createBindGroupLayout({
+    entries: [
+      { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: "read-only-storage" } },
+      { binding: 1, visibility: GPUShaderStage.COMPUTE, buffer: { type: "read-only-storage" } },
+      { binding: 2, visibility: GPUShaderStage.COMPUTE, buffer: { type: "storage" } },
+      { binding: 3, visibility: GPUShaderStage.COMPUTE, buffer: { type: "uniform" } },
+    ],
+  });
+  const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [bindGroupLayout] });
+  const results = [];
+
+  onLog?.(`开始 buffer reuse benchmark: kernels=${kernels.length}, shapes=${DECODE_SHAPES.length}, modes=${lifecycleModes.length}`);
+  for (const skipped of skippedKernels) {
+    onLog?.(`跳过 kernel: ${skipped.name}, missing features=${skipped.missingFeatures.join(", ")}`);
+  }
+
+  for (const kernel of kernels) {
+    const shaderModule = device.createShaderModule({ code: kernel.shader });
+    const pipeline = device.createComputePipeline({
+      layout: pipelineLayout,
+      compute: {
+        module: shaderModule,
+        entryPoint: "main",
+      },
+    });
+
+    for (const shape of DECODE_SHAPES) {
+      for (const lifecycleMode of lifecycleModes) {
+        results.push(await runBufferLifecycleCase(
+          device,
+          pipeline,
+          bindGroupLayout,
+          kernel,
+          shape,
+          lifecycleMode,
+          options,
+          onLog,
+        ));
+      }
+    }
+  }
+
+  const failed = results.filter((result) => !result.correctness.passed);
+  const lifecycleSummaries = Object.fromEntries(
+    lifecycleModes.map((mode) => {
+      const modeResults = results.filter((result) => result.lifecycleMode === mode);
+      return [
+        mode,
+        {
+          resultCount: modeResults.length,
+          totalMedianMs: round(median(modeResults.map((result) => result.totalMedianMs))),
+          submitMedianMs: round(median(modeResults.map((result) => result.submitMedianMs))),
+          bufferCreationCount: modeResults.reduce((total, result) => total + result.bufferCreationCount, 0),
+        },
+      ];
+    }),
+  );
+  const reuseImpactByKernelShape = Object.fromEntries(
+    kernels.flatMap((kernel) =>
+      DECODE_SHAPES.map((shape) => {
+        const fresh = results.find((result) =>
+          result.kernel === kernel.name &&
+          result.shape.name === shape.name &&
+          result.lifecycleMode === "fresh-buffers"
+        );
+        const reused = results.find((result) =>
+          result.kernel === kernel.name &&
+          result.shape.name === shape.name &&
+          result.lifecycleMode === "reuse-buffers"
+        );
+        const speedup = fresh && reused ? fresh.totalMedianMs / reused.totalMedianMs : null;
+
+        return [
+          `${kernel.name}/${shape.name}`,
+          {
+            freshTotalMedianMs: fresh?.totalMedianMs ?? null,
+            reuseTotalMedianMs: reused?.totalMedianMs ?? null,
+            speedup: speedup === null ? null : round(speedup),
+            freshBufferCreations: fresh?.bufferCreationCount ?? null,
+            reuseBufferCreations: reused?.bufferCreationCount ?? null,
+          },
+        ];
+      }),
+    ),
+  );
+  const report = {
+    name: `matmul-buffer-reuse-${new Date().toISOString().replace(/[:.]/g, "-")}`,
+    kind: "buffer-reuse-optimization",
+    kernels: kernels.map(({ name, workgroupSize, tileSize, tileK, dtype, dispatchStrategy, requiredFeatures }) => ({ name, workgroupSize, tileSize, tileK, dtype, dispatchStrategy: dispatchStrategy || "tiled-output-grid", requiredFeatures })),
+    skippedKernels,
+    supportedFeatures: [...supportedFeatures],
+    timestamp: new Date().toISOString(),
+    options,
+    gpuAdapter: getAdapterInfo(adapter),
+    userAgent: navigator.userAgent,
+    summary: {
+      shapeCount: DECODE_SHAPES.length,
+      resultCount: results.length,
+      lifecycleModes,
+      correctnessPassed: failed.length === 0,
+      failedResults: failed.map((result) => ({ lifecycleMode: result.lifecycleMode, kernel: result.kernel, shape: result.shape.name })),
+      lifecycleSummaries,
+      reuseImpactByKernelShape,
+    },
+    results,
+  };
+
+  device.destroy();
+  return report;
+}
+
+export async function runMatmulBenchmark({ onLog } = {}) {
+  return runKernelSuite({
+    namePrefix: "matmul-f32-f16-comparison",
+    kind: "matmul-linear-optimization",
+    shapes: DEFAULT_SHAPES,
+    kernels: KERNELS,
+    options: {
+      warmupIterations: 2,
+      iterations: 5,
+      repeatDispatches: 100,
+    },
+    onLog,
+  });
+}
+
+export async function runGemvBenchmark({ onLog } = {}) {
+  return runKernelSuite({
+    namePrefix: "decode-final-comparison",
+    kind: "decode-final-kernel-comparison",
+    shapes: DECODE_SHAPES,
+    kernels: FINAL_DECODE_KERNELS,
+    options: {
+      warmupIterations: 2,
+      iterations: 11,
+      repeatDispatches: 400,
+    },
+    onLog,
+  });
+}
+
+export async function runBufferReuseBenchmark({ onLog } = {}) {
+  return runBufferReuseSuite({ onLog });
 }
